@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Every GitHub build gets a higher version number, so a new APK installs over the old one.
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'hu.lemezkatalogus.tv'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'hu.lemezkatalogus.tv'
+        minSdk 23
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.${runNumber}"
+    }
+
+    // A fixed key, so updates can be installed over the previous version.
+    signingConfigs {
+        tv {
+            storeFile file('lemezkatalogus-tv.keystore')
+            storePassword 'lemezkatalogus'
+            keyAlias 'tv'
+            keyPassword 'lemezkatalogus'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.tv
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
